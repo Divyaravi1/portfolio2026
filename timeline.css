@@ -1,0 +1,266 @@
+/* ════════════════════════════════════════════════════
+   timeline.css — styles for the Work tiles, Canvas timeline and About board
+   (merged from canvas-timeline.html). Load AFTER style.css.
+   Site-wide rules from the original file (body, *, dark mode, svg) were
+   dropped or scoped so they can't affect the hero, fish canvas or contact.
+   ════════════════════════════════════════════════════ */
+:root{
+  --bg:#ddeafa; --dot:rgba(60,100,160,.26); --ink:#1f2740; --mute:#56668a;
+  --card:#fff; --line:rgba(50,90,150,.24); --acc:#7c5cf0;
+  --p:#b9a6f5; --b:#8fd3e8; --k:#f5b7c8; --y:#f7d98b;
+  --ph:#9fd3f0; /* solid blue image placeholder */
+  --bar-top:100px; /* gap between the fixed nav and the timeline progress bar */
+}
+
+/* ── Work tiles section (sits on translucent glass over the fish) ── */
+#projects{
+  background:var(--section-light);
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px;
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  padding:6rem 2rem 3rem;
+  color:var(--ink);
+}
+
+/* ── Canvas timeline ── */
+#scroll{height:620vh;position:relative;color:var(--ink)}
+.stage{position:sticky;top:0;height:100vh;height:100dvh;overflow:hidden;
+  background-color:rgba(221,234,250,.94);
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);background-size:22px 22px}
+/* bar sits below the fixed site nav */
+.bar{position:absolute;z-index:5;top:var(--bar-top,100px);left:12px;right:12px;display:flex;gap:16px;align-items:center;font-size:12px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 12px;white-space:nowrap}
+a.chip-go{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;text-decoration:none;transition:background .25s,color .25s,border-color .25s}
+a.chip-go span{display:inline-block;transition:transform .25s}
+a.chip-go:hover,a.chip-go:focus-visible{background:var(--acc);border-color:var(--acc);color:#fff;outline:none}
+a.chip-go:hover span,a.chip-go:focus-visible span{transform:translateX(4px)}
+.prog{flex:1;height:4px;border-radius:9px;background:var(--line);position:relative}
+.prog i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px}
+/* project markers, like the ad-break dots on a video progress bar */
+.mk{position:absolute;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);transition:transform .25s,background .25s,border-color .25s}
+.mk:before{content:"";position:absolute;inset:-9px}
+.mk.on{background:var(--acc);border-color:var(--acc)}
+.mk.cur{transform:scale(1.4)}
+.mk:after{content:attr(data-t);position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:4px 9px;border-radius:7px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.mk:hover:after{opacity:1}
+#board{position:absolute;left:0;top:0;height:100%;will-change:transform}
+#scroll svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+#path{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:6 7;stroke-linecap:round}
+.fr{position:absolute;width:250px;opacity:.18;transform:translateY(18px) scale(.94);transition:opacity .5s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+.fr.on{opacity:1;transform:none}
+.lab{font-size:11px;color:var(--mute);margin:0 0 5px 2px;display:flex;gap:6px;align-items:center}
+.lab:before{content:"#";color:var(--acc)}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;position:relative}
+.th{height:96px;display:grid;place-items:center;font-size:11px;color:#2c2745;background:var(--ph)}
+.txt{padding:12px 14px 14px}
+.txt h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.txt p{margin:0;font-size:13px;line-height:1.45;color:var(--mute)}
+.st{position:absolute;right:-30px;top:-22px;max-width:132px;z-index:4;filter:drop-shadow(0 8px 9px rgba(0,0,0,.22));transform:rotate(var(--r,4deg)) scale(0);transition:transform .55s .3s cubic-bezier(.2,1.7,.4,1);font-family:'Caveat','Bradley Hand','Segoe Print',cursive}
+.st:before{content:"";position:absolute;left:50%;top:-9px;width:46px;height:16px;margin-left:-23px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.07);transform:rotate(-4deg);z-index:2}
+.nt{display:block;position:relative;padding:20px 12px 15px;background-color:var(--sc);background-image:linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,0) 45%);color:#2c2745;font-size:21px;line-height:1.05;font-weight:600;clip-path:polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%)}
+.nt:after{content:"";position:absolute;right:0;bottom:0;width:16px;height:16px;background:linear-gradient(135deg,rgba(0,0,0,.22) 50%,transparent 50%)}
+.st.l{right:auto;left:-26px;top:auto;bottom:-20px;--r:-5deg}
+.fr.on .st{transform:rotate(var(--r,4deg)) scale(1)}
+.cap{position:absolute;right:4px;top:-50px;width:86px;z-index:4;transform:rotate(12deg) scale(0);transform-origin:50% 100%;transition:transform .6s .5s cubic-bezier(.2,1.8,.4,1)}
+.fr.on .cap{transform:rotate(12deg) scale(1)}
+.cap path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .8s ease .8s}
+.fr.on .cap path{stroke-dashoffset:0}
+.cap path.f{stroke:none;stroke-dasharray:none;stroke-dashoffset:0;opacity:0;fill:var(--y);transition:opacity .4s 1.5s}
+.fr.on .cap path.f{opacity:1}
+.th video{width:100%;height:100%;object-fit:cover;display:block}
+.th{position:relative}
+
+/* ── Tiles ── */
+.work{max-width:980px;margin:0 auto;font-family:'Nunito',system-ui,sans-serif;--coral:#e3452b}
+.work .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-align:center}
+.work h2{font:400 clamp(26px,6vw,36px) Georgia,serif;text-align:center;margin:8px 0 26px}
+.gl{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:26px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.tile{--hov:#d7eefa;transition:background .25s,box-shadow .25s;display:block;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--ink);border-radius:18px;padding:14px;-webkit-tap-highlight-color:transparent}
+.tile:hover,.tile:focus-visible{outline:none;box-shadow:5px 6px 0 var(--ink);background:var(--hov)}
+.tile:hover .art,.tile:focus-visible .art{background:var(--hov)}
+.tile:hover .tb p,.tile:focus-visible .tb p,.tile:hover .yr,.tile:focus-visible .yr{color:var(--ink)}
+.th2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.tg{background:var(--coral);color:#fff;border:1px solid var(--ink);font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.yr{font-size:13px;color:var(--mute);white-space:nowrap}
+.art{transition:background .25s;position:relative;height:150px;border:1px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--ph)}
+.art svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tb{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 4px 4px}
+.tb h3{margin:0 0 6px;font-size:18px;font-weight:700;line-height:1.2}
+.tb p{margin:0;font-size:14px;line-height:1.45;color:var(--mute)}
+.go{flex:none;width:36px;height:36px;border:1px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:16px;background:var(--coral);color:#fff;box-shadow:2px 2px 0 var(--ink);transition:background .25s,color .25s}
+.tile:hover .go,.tile:focus-visible .go{background:var(--card);color:var(--ink)}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}}
+
+/* ── Timeline links + popover ── */
+.lk{display:inline-block;margin:0 14px 14px;font-size:12px;color:var(--acc);text-decoration:none;border:1px solid var(--acc);border-radius:99px;padding:3px 11px}
+.box{cursor:pointer}
+.fr.sel{z-index:30}
+.fr.sel .box{border-color:#0d99ff;border-radius:0}
+.fr.sel .th{border-radius:0}
+.box:focus,.box:focus-visible{outline:none}
+.box:focus-visible{border-color:#0d99ff}
+.fr,.box{-webkit-tap-highlight-color:transparent}
+.fr.sel .lab,.fr.sel .lab:before{color:#0d99ff}
+.hd{position:absolute;width:9px;height:9px;background:#fff;border:1.5px solid #0d99ff;display:none;z-index:3}
+.fr.sel .hd{display:block}
+.th{border-radius:12px 12px 0 0;overflow:hidden}
+.pop{position:absolute;left:0;width:250px;z-index:40;background:var(--card);border:1.5px solid #0d99ff;border-radius:14px;box-shadow:0 16px 36px rgba(60,40,140,.28);opacity:0;transform:scale(.9) translateY(-6px);transform-origin:30px 0;transition:opacity .25s,transform .35s cubic-bezier(.2,1.5,.4,1);cursor:default}
+.pop.down{top:calc(100% + 14px)}
+.pop.up{bottom:calc(100% + 14px);transform-origin:30px 100%;transform:scale(.9) translateY(6px)}
+.pop.o{opacity:1;transform:none}
+.pop:before{content:"";position:absolute;left:28px;width:12px;height:12px;background:var(--card);border:1.5px solid #0d99ff;transform:rotate(45deg)}
+.pop.down:before{top:-8px;border-right:0;border-bottom:0}
+.pop.up:before{bottom:-8px;border-left:0;border-top:0}
+.ph{display:flex;align-items:center;gap:7px;padding:8px 10px 8px 12px;border-bottom:1px solid var(--line);font-size:11px;color:var(--mute)}
+.pd{width:8px;height:8px;border-radius:50%;background:#0d99ff}
+.px{margin-left:auto;border:0;background:none;color:var(--mute);font-size:18px;line-height:1;cursor:pointer;padding:0 4px}
+.pm{margin:0;padding:12px 14px;font-size:13.5px;line-height:1.5}
+.pop .lk{margin:0 14px 14px;background:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){.pop,.tile,.go{transition:none}}
+
+/* ── About board ──
+   #about.about outranks the old #about rule in style.css.
+   It also takes over the scalloped edge that used to hang off #skills,
+   so the "Let's Connect" glass section keeps its look. */
+#about.about{
+  background-color:var(--section-light);
+  background-image:radial-gradient(var(--dot) 1.2px,transparent 1.2px);
+  background-size:22px 22px;
+  padding:56px 18px 72px;
+  border-top:1px solid var(--line);
+  color:var(--ink);
+  position:relative;
+  z-index:2;
+  overflow:visible;
+}
+#about.about::after{
+  content:'';
+  position:absolute;
+  bottom:-60px;
+  left:0;
+  width:100%;
+  height:68px;
+  background:var(--section-light);
+  clip-path:url(#scallop-clip);
+  z-index:3;
+}
+.ab-wrap{max-width:980px;margin:0 auto;display:grid;gap:34px 28px;grid-template-columns:1.35fr 1fr;align-items:start}
+.pgtag{grid-column:1/-1;font-size:12px;color:var(--mute)}.pgtag b{color:var(--acc)}
+.af1{grid-row:span 2}.af3{grid-column:1/-1}
+.rv:not(.st){opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}
+.rv.in{opacity:1;transform:none}
+.tile.rv.in{transition:transform .25s,box-shadow .25s,background .25s}
+.tile.rv.in:hover,.tile.rv.in:focus-visible{transform:translate(-3px,-3px)}
+.bio{padding:22px}
+.photo{width:clamp(120px,16vw,150px);aspect-ratio:1/1;float:right;margin:0 0 12px 18px;position:relative;shape-outside:circle(50%)}
+.photo-img{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#c9d6e3,#ddeef8 50%,#e8f4f8);border:3px solid rgba(125,191,230,.5);box-shadow:0 6px 20px rgba(93,142,199,.2)}
+.photo-img img{display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center 22%}
+.bio .sel{position:relative;display:inline-block;border:1.5px solid #0d99ff;padding:3px 12px;margin:0 0 14px}
+.bio .sel h2{margin:0;font:400 clamp(26px,6vw,34px) Georgia,serif;color:var(--ink)}
+.bio .sel i{position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid #0d99ff}
+.bio .sel i:nth-child(1){left:-4.75px;top:-4.75px}.bio .sel i:nth-child(2){right:-4.75px;top:-4.75px}.bio .sel i:nth-child(3){left:-4.75px;bottom:-4.75px}.bio .sel i:nth-child(4){right:-4.75px;bottom:-4.75px}
+.bio p{font-size:15px;line-height:1.65;margin:0 0 12px;color:var(--ink)}
+.vis{position:absolute;left:-8px;bottom:-14px;width:18px}
+.vis svg{position:static;width:20px;height:20px;fill:#f08a5d;stroke:var(--card);stroke-width:1.5}
+.vis span{position:absolute;left:12px;top:14px;background:#f08a5d;color:#fff;font-size:11px;padding:2px 8px;border-radius:0 9px 9px 9px}
+.lay{padding:8px 0}
+.row{display:flex;gap:10px;padding:9px 14px;font-size:13px;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border:0}
+.row:before{content:"";width:9px;height:9px;border:1.5px solid var(--acc);border-radius:2px;flex:none;align-self:center}
+.row b{font-weight:500;color:var(--mute);width:78px;flex:none}
+/* How I work: a progress track with marker dots, echoing the timeline bar */
+.hw{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+/* dashed line runs from the first node's centre to the last node's centre */
+.hw-track{position:absolute;left:calc((100% - 56px)/6);right:calc((100% - 56px)/6);top:19px;height:0}
+.hw-fill{display:block;height:0;width:0;border-top:2px dashed var(--ink);opacity:.6;transition:width 1.6s cubic-bezier(.4,0,.2,1) .2s}
+.rv.in .hw-fill{width:100%}
+.hw-step{position:relative;text-align:center}
+.hw-node{position:relative;z-index:1;display:grid;place-items:center;width:38px;height:38px;margin:0 auto 16px;border-radius:50%;background:var(--pc);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink);font:600 17px/1 'Caveat','Bradley Hand',cursive;color:var(--ink);transform:scale(0);transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.rv.in .hw-node{transform:scale(1)}
+.hw-step:nth-child(2) .hw-node{transition-delay:.2s}
+.hw-step:nth-child(3) .hw-node{transition-delay:.8s}
+.hw-step:nth-child(4) .hw-node{transition-delay:1.4s}
+.hw-step h3{margin:0 0 6px;font-size:16px;font-weight:600;color:var(--ink)}
+.hw-step p{margin:0 auto;max-width:30ch;font-size:13px;line-height:1.55;color:var(--mute)}
+.st.ab{position:relative;right:auto;top:auto;left:auto;bottom:auto;display:inline-block;margin:18px 0 0 6px}
+.st.ab.in{transform:rotate(var(--r,4deg)) scale(1)}
+@media(max-width:720px){
+ .ab-wrap{grid-template-columns:1fr}.af1{grid-row:auto}
+ .hw{grid-template-columns:1fr;padding-left:56px;gap:26px}
+ .hw-step{text-align:left}
+ .hw-node{position:absolute;left:-56px;top:0;margin:0}
+ .hw-step p{margin:0;max-width:none}
+ .hw-track{left:18px;right:auto;top:19px;bottom:19px;width:0;height:auto}
+ .hw-fill{width:0;height:0;border-top:0;border-left:2px dashed var(--ink);transition:height 1.6s cubic-bezier(.4,0,.2,1) .2s}
+ .rv.in .hw-fill{width:0;height:100%}
+}
+
+/* ── Learnt pills, tray, cursor, hint ── */
+.lp{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 13px}
+.lp small{width:100%;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.pl{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--pc);color:#2c2745;transform:scale(0);transition:transform .45s cubic-bezier(.2,1.7,.4,1)}
+.fr.on .pl{transform:scale(1)}
+#cur{position:absolute;left:0;top:0;z-index:3;pointer-events:none}
+#cur svg{position:static;width:20px;height:20px;fill:var(--acc);stroke:var(--bg);stroke-width:1.5}
+#cur span{position:absolute;left:14px;top:16px;background:var(--acc);color:#fff;font-size:11px;padding:3px 8px;border-radius:0 9px 9px 9px;white-space:nowrap}
+.hint{position:absolute;left:24px;top:50%;width:220px;font:italic 22px/1.3 Georgia,serif;transform:translateY(-50%)}
+.hint small{display:block;font:12px system-ui,sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
+@media (prefers-reduced-motion:reduce){.fr,.st,.pl,.cap,.cap path,.rv,.hw-fill,.hw-node{transition:none}}
+
+/* ════════════════════════════════════════════════════
+   CONNECT — glass section below the About board, styled like a design file.
+   Selectors start with #contact so they outrank the old #contact rules in style.css.
+   ════════════════════════════════════════════════════ */
+#contact{position:relative;overflow:hidden;padding:8rem 2rem 5.5rem;text-align:center;color:#fff}
+#contact .cn-wrap{max-width:980px;margin:0 auto}
+#contact .cn-sel{position:relative;display:inline-block;border:1.5px solid #0d99ff;padding:2px 16px;margin:0 0 12px}
+#contact .cn-sel h2{margin:0;font-family:var(--font-serif);font-weight:500;font-size:clamp(1.8rem,5vw,2.75rem);line-height:1.2;color:#fff}
+#contact .cn-sel i{position:absolute;width:8px;height:8px;background:#fff;border:1.5px solid #0d99ff}
+#contact .cn-sel i:nth-of-type(1){left:-5.5px;top:-5.5px}
+#contact .cn-sel i:nth-of-type(2){right:-5.5px;top:-5.5px}
+#contact .cn-sel i:nth-of-type(3){left:-5.5px;bottom:-5.5px}
+#contact .cn-sel i:nth-of-type(4){right:-5.5px;bottom:-5.5px}
+#contact .cn-sub{margin:0;font-size:1rem;line-height:1.7;color:rgba(255,255,255,.92)}
+#contact .cn-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+#contact .cn-btn{display:block;width:160px;padding:11px 0;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.08);color:#fff;font-size:13px;font-weight:500;line-height:21px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .25s,color .25s,border-color .25s,box-shadow .25s}
+#contact .cn-btn--solid{background:#fff;border-color:#fff;color:#1a2c4e;font-weight:600}
+#contact .cn-btn:hover,#contact .cn-btn:focus-visible{outline:none;text-decoration:none;background:rgba(255,255,255,.22);border-color:#fff}
+#contact .cn-btn--solid:hover,#contact .cn-btn--solid:focus-visible{background:#eaf3fd;color:#1a2c4e}
+#contact .cn-btn:focus-visible{box-shadow:0 0 0 3px rgba(13,153,255,.7)}
+
+/* the roaming "You" cursor (driven by timeline.js) */
+.cn-cur{position:absolute;left:0;top:0;z-index:5;pointer-events:none;opacity:0;transition:transform 1.6s cubic-bezier(.45,0,.25,1),opacity .5s}
+.cn-cur.on{opacity:1}
+.cn-you{position:absolute;left:12px;top:16px;background:#f08a5d;color:#fff;white-space:nowrap;font:500 11px/1 var(--font-sans);padding:4px 9px;border-radius:0 9px 9px 9px}
+.cn-cur svg{position:absolute;left:-3px;top:-2px;width:24px;height:24px;filter:drop-shadow(0 3px 4px rgba(20,20,60,.35))}
+.cn-cur svg path{fill:#f08a5d;stroke:#fff;stroke-width:1.5;stroke-linejoin:round}
+.cn-you{left:12px;top:16px;font-size:11px;padding:4px 9px;border-radius:0 9px 9px 9px}
+@media(max-width:560px){
+ #contact{padding:7.5rem 1.25rem 4rem}
+ #contact .cn-btns{flex-direction:column;align-items:center}
+ #contact .cn-btn{width:min(100%,260px)}
+}
+@media (prefers-reduced-motion:reduce){.cn-cur,#contact .cn-btn,.pol{transition:none}}
+
+
+/* ── Polaroid stack on a timeline card (set pz:[...] on a W entry in timeline.js) ── */
+.pz{position:absolute;left:calc(100% - 44px);top:-30px;width:124px;height:190px;z-index:4;pointer-events:none}
+.pol{position:absolute;left:0;top:0;width:100px;padding:6px 6px 22px;background:#fff;border:1px solid rgba(0,0,0,.06);box-shadow:0 8px 14px rgba(0,0,0,.22);transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(0);transition:transform .55s var(--d,.4s) cubic-bezier(.2,1.7,.4,1)}
+.fr.on .pol{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1)}
+.pol .pi{position:relative;width:100%;aspect-ratio:1/1;background:var(--ph);overflow:hidden}
+.pol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pol span{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:600 14px/1 'Caveat','Bradley Hand',cursive;color:#2c2745}
+
+/* ── Project images ── */
+.art img,.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+/* ── "Case study coming soon" in the timeline popover ── */
+.soon{display:inline-block;margin:0 14px 14px;font-size:12px;color:#7b8498;background:#e6e9ef;border:1px solid #d3d8e2;border-radius:99px;padding:3px 11px;cursor:default;user-select:none}
+
+/* ── Lock over an in-progress timeline card (lock:"..." on a W entry) ── */
+.lockov{position:absolute;inset:0;z-index:2;border-radius:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;background:rgba(221,234,250,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.lockic{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--y);border:1.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+#scroll .lockic svg{position:static;width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lockic rect{fill:var(--card)}
+.locklb{font-size:12px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:3px 11px}
+.locktt{max-width:210px;text-align:center;font-size:15px;font-weight:600;line-height:1.25;color:var(--ink)}

@@ -38,22 +38,53 @@ function restartAnim(el) {
 }
 
 // ── Synthesised bubble-pop sound ─────────────────────────────
+// POP_SYNC = seconds between the bubble's animation starting and the sound's
+// pop. Sound too EARLY vs the bubble -> raise it (0.15, 0.2...).
+// Sound too LATE -> lower it towards 0.
+const POP_SYNC = 0.1;
+
+// The audio engine is created at page load (not at pop time) so it is ready
+// and has no start-up lag. Browsers keep it silent until the visitor has
+// interacted with the page; any click, tap or key press unlocks it.
+let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    audioCtx = new AC();
+  }
+  return audioCtx;
+}
+(function () {
+  const ctx = getAudioCtx();
+  if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+})();
+['pointerdown', 'keydown', 'touchend'].forEach(ev => {
+  document.addEventListener(ev, () => {
+    const ctx = getAudioCtx();
+    if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
+  }, { passive: true });
+});
+
 function playPopSound() {
   try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    if (ctx.state !== 'running') { ctx.resume().catch(() => {}); return; }  // locked: skip, never play late
+    const t    = ctx.currentTime + POP_SYNC;
     const osc  = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(200, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(560, ctx.currentTime + 0.025);
-    osc.frequency.exponentialRampToValueAtTime(85,  ctx.currentTime + 0.13);
-    gain.gain.setValueAtTime(0.001, ctx.currentTime);
-    gain.gain.linearRampToValueAtTime(0.28, ctx.currentTime + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.22);
+    osc.frequency.setValueAtTime(200, t);
+    osc.frequency.exponentialRampToValueAtTime(560, t + 0.025);
+    osc.frequency.exponentialRampToValueAtTime(85,  t + 0.13);
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(0.28, t + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+    osc.start(t);
+    osc.stop(t + 0.22);
   } catch(e) {}
 }
 
@@ -62,8 +93,17 @@ const bubble = document.querySelector('.glass-bubble');
 let bubbleReady = false;
 
 setTimeout(() => {
-  playPopSound();
-  if (bubble) restartAnim(bubble);
+  // Sound is fired by the browser's own 'animationstart' event, i.e. the exact
+  // frame the bubble's pop animation begins (200 ms safety net if it never fires).
+  let popped = false;
+  const pop = () => { if (!popped) { popped = true; playPopSound(); } };
+  if (bubble) {
+    bubble.addEventListener('animationstart', pop, { once: true });
+    restartAnim(bubble);
+    setTimeout(pop, 200);
+  } else {
+    pop();
+  }
   setTimeout(() => {
     document.querySelectorAll('.cta-circle').forEach(c => c.classList.add('visible'));
     // Hand transform control to JS so scroll can drive the scale cleanly
